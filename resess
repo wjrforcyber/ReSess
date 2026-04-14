@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+VERSION="1.0.0"
+RESESS_DIR="$(cd "$(dirname "$0")" && pwd)"
+SNAPSHOT_DIR="$HOME/.resess"
+SNAPSHOT_FILE="$SNAPSHOT_DIR/snapshot.json"
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m'
+
+info()  { echo -e "${BLUE}[resess]${NC} $*"; }
+ok()    { echo -e "${GREEN}[resess]${NC} $*"; }
+warn()  { echo -e "${YELLOW}[resess]${NC} $*"; }
+error() { echo -e "${RED}[resess]${NC} $*" >&2; }
+
+mkdir -p "$SNAPSHOT_DIR"
+
+case "${1:-help}" in
+    save)        shift 2>/dev/null; python3 "$RESESS_DIR/lib/resess_save.py" "$@" ;;
+    restore)     python3 "$RESESS_DIR/lib/resess_restore.py" ;;
+    auto)        python3 "$RESESS_DIR/lib/resess_auto.py" ;;
+    status)      python3 "$RESESS_DIR/lib/resess_status.py" ;;
+    clear)       rm -f "$SNAPSHOT_FILE" && ok "Snapshot cleared." || warn "No snapshot to clear." ;;
+    install)     python3 "$RESESS_DIR/lib/resess_install.py" ;;
+    uninstall)   python3 "$RESESS_DIR/lib/resess_uninstall.py" ;;
+    version|-v)  echo "resess v$VERSION" ;;
+    help|-h|--help|"")
+        cat <<'HELP'
+resess — Reopen All Last Closed Windows (Mac Terminal)
+
+Usage:
+  resess save          Snapshot all open Terminal windows/tabs now
+  resess restore       Reopen all windows/tabs from last snapshot
+  resess auto          Save snapshot (if Terminal is frontmost), else restore
+  resess status        Show current snapshot info
+  resess clear         Delete saved snapshot
+  resess install       Install auto-save hook (shell exit trap)
+  resess uninstall     Remove auto-save hook
+  resess help          Show this help
+  resess version       Show version
+HELP
+        ;;
+    *) error "Unknown command: $1"; exit 1 ;;
+esac
