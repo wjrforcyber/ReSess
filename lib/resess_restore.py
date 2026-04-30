@@ -63,24 +63,21 @@ end tell
 ''')
     time.sleep(0.8)
 
-    for i, tab in enumerate(tabs[1:], start=2):
+    for tab in tabs[1:]:
         cmd = build_cmd(
             tab.get("cwd", "") or os.path.expanduser("~"),
             tab.get("has_opencode", False),
             tab.get("session_id", ""),
         )
 
-        run_applescript('''
+        run_applescript(f'''
 tell application "Terminal"
+    activate
     tell application "System Events"
         keystroke "t" using command down
     end tell
-end tell
-''')
-        time.sleep(0.5)
-        run_applescript(f'''
-tell application "Terminal"
-    do script "{cmd}" in tab {i} of first window
+    delay 0.5
+    do script "{cmd}" in selected tab of first window
 end tell
 ''')
         time.sleep(0.5)

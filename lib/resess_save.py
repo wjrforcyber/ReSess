@@ -61,13 +61,17 @@ def main():
 tell application "Terminal"
     set output to ""
     repeat with i from 1 to count of windows
-        set w to window i
-        set winId to id of w
-        repeat with j from 1 to count of tabs of w
-            set t to tab j of w
-            set tabTty to tty of t
-            set output to output & winId & "\\t" & tabTty & "\\t" & j & "\\n"
-        end repeat
+        try
+            set w to window i
+            set winId to id of w
+            repeat with j from 1 to count of tabs of w
+                set t to tab j of w
+                set tabTty to tty of t
+                set output to output & winId & "\\t" & tabTty & "\\t" & j & "\\n"
+            end repeat
+        on error
+            -- skip inaccessible window
+        end try
     end repeat
     return output
 end tell
